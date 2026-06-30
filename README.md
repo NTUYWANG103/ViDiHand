@@ -1,4 +1,4 @@
-# ViDiHand: Egocentric Video to 3D Hand Pose via Video Diffusion Features
+# ViDiHand: The Surprising Effectiveness of Video Diffusion Models for Hand Motion Reconstruction
 
 
 <p align="center">
@@ -7,8 +7,29 @@
 
 <p align="center">Nanyang Technological University &nbsp;·&nbsp; Shanghai Jiao Tong University</p>
 
+<p align="center">
+<a href="https://arxiv.org/abs/2606.30308"><img src='https://img.shields.io/badge/arXiv-2606.30308-b31b1b.svg'></a>
+<a href="https://vidihand.github.io/"><img src='https://img.shields.io/badge/Project-Page-green.svg'></a>
+</p>
+
 <div align="center">
   <video src="https://github.com/user-attachments/assets/da3984fd-3796-40be-abff-068fa4249bc7" width="100%" controls></video>
 </div>
 
-Paper and code will be released soon.
+Code will be released soon.
+
+## Citation
+
+If you find our work useful, please consider giving a star and citing:
+
+```bibtex
+@misc{wang2026surprisingeffectivenessvideodiffusion,
+      title={The Surprising Effectiveness of Video Diffusion Models for Hand Motion Reconstruction},
+      author={Yuxi Wang and Chengkai Jin and Yufei Liu and Wenqi Ouyang and Tianyi Wei and Zhiwei Zeng and Siyuan Huang and Zhiqi Shen and Xingang Pan},
+      year={2026},
+      eprint={2606.30308},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2606.30308},
+}
+```
