@@ -13,7 +13,7 @@
 </p>
 
 <div align="center">
-  <video src="https://github.com/user-attachments/assets/da3984fd-3796-40be-abff-068fa4249bc7" width="100%" controls></video>
+  <video src="https://github.com/user-attachments/assets/62c8ce5c-8ae2-413d-9976-19005385d5b4" width="100%" controls></video>
 </div>
 
 Code will be released soon.
