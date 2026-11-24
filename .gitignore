@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Weights, data other than the samples and outputs stay local
+/checkpoints/*
+/datasets/*
+!/datasets/sample/
+/results/
+/demo_gradio/outputs/
+
+# Personal editor settings
+/.vscode/

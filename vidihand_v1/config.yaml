@@ -1,0 +1,7 @@
+window: 81
+min_tail: 17
+steps: 25
+shift: 5.0
+capture_step: 17
+layer: 15
+claim: 0.5
