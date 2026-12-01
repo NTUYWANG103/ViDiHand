@@ -17,6 +17,7 @@ from vidihand_v2.archs.arch_utils import (assemble_reads, depth_pairs, depth_roo
                                     read_moments, read_stats, solve_roots)
 from vidihand_v2.archs.vidihand2_arch import (ROPE_MAX_LEN, AmodalHead, Gate, HeatmapReader, ManoHeat, MotionPrecision, Projector,
                                               ReadEvidence, ReadPrecision, Tower)
+from vidihand_v2.archs.taehv import TAEHVEncoder
 from vidihand_v2.archs.wan import VAEEncoder
 
 MODES, DECODES = ("autoregressive", "independent"), ("clip", "per_window")
@@ -24,8 +25,9 @@ HEADS = ("projector", "reader", "mano_heat", "amodal", "evidence", "gate", "tpre
 Window = namedtuple("Window", "start real frames latents lead")
 
 
-def load_model(device="cuda"):
-    return ViDiHandV2(yaml.safe_load((Path(__file__).resolve().parent / "config.yaml").read_text()), device)
+def load_model(device="cuda", vae="wan"):
+    """`vae="taehv"` encodes with the tiny TAEHV encoder instead of the Wan2.2 VAE: about 2x faster end to end."""
+    return ViDiHandV2(yaml.safe_load((Path(__file__).resolve().parent / "config.yaml").read_text()), device, vae)
 
 
 class ViDiHandV2:
@@ -35,7 +37,7 @@ class ViDiHandV2:
     then the five fingertips) and valid [T, 2]; `mano` holds global_orient [T, 2, 1, 3, 3], hand_pose [T, 2, 15, 3, 3] (rotation
     matrices, MANO mean pose included), betas [T, 2, 10], cam_trans [T, 2, 3] and valid; values of hands that are not valid are NaN."""
 
-    def __init__(self, cfg, device):
+    def __init__(self, cfg, device, vae="wan"):
         device = torch.device(device)
         if device.type != "cuda":
             raise ValueError("ViDiHand2 runs on CUDA only")
@@ -45,17 +47,20 @@ class ViDiHandV2:
             self.root_cfg = SimpleNamespace(**cfg["root"])
             self.root_cfg.pairs = depth_pairs(ManoModel.parents, self.root_cfg.knuckles)
             self.to_mano = torch.as_tensor(np.argsort(ManoModel.openpose), device=self.device)
-            dit, vae, tok = cfg["dit"], cfg["vae"], cfg["tokens"]
+            dit, vae_cfg, tok = cfg["dit"], cfg["vae"], cfg["tokens"]
             vdm = load_file(str(checkpoint("vidihand_v2/vdm.safetensors")))
             part = lambda state, prefix: {k[len(prefix):]: v for k, v in state.items() if k.startswith(prefix)}
             with torch.device("meta"):
-                self.tower = Tower(**dit, z_dim=vae["z_dim"], hidden=cfg["projector"]["hidden"], n_tokens=sum(tok.values()))
+                self.tower = Tower(**dit, z_dim=vae_cfg["z_dim"], hidden=cfg["projector"]["hidden"], n_tokens=sum(tok.values()))
             self.tower.load_state_dict(part(vdm, "tower."), strict=True, assign=True)
             self.tower = self.tower.eval().requires_grad_(False).to(self.device)
             with tf32(True):
                 self.tower.prepare(vdm["prompt_embedding"])
-            self.vae = VAEEncoder(**vae, first=4 * self.latents - 3, cont=4 * self.latents)
-            self.vae.load_state_dict(part(vdm, "vae."), strict=True)
+            if vae == "taehv":
+                self.vae = TAEHVEncoder()
+            else:
+                self.vae = VAEEncoder(**vae_cfg, first=4 * self.latents - 3, cont=4 * self.latents)
+                self.vae.load_state_dict(part(vdm, "vae."), strict=True)
             self.vae = self.vae.eval().requires_grad_(False).to(self.device, torch.bfloat16)
             heads = load_file(str(checkpoint("vidihand_v2/projector.safetensors")))
             pc, hidden, th = cfg["projector"], cfg["projector"]["hidden"], cfg["time_decoder"]["hidden"]
